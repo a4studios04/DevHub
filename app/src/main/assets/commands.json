@@ -1,0 +1,102 @@
+{
+  "commands": [
+    {
+      "id": "start_server",
+      "name": "Start Server",
+      "description": "Start caster server",
+      "type": "SIMPLE",
+      "cmd": "bash ~/start_server.sh",
+      "category": "server",
+      "pre_checks": [
+        {
+          "type": "PROCESS_NOT_RUNNING",
+          "target": "server.py",
+          "description": "Server must not already be running"
+        }
+      ]
+    },
+    {
+      "id": "stop_server",
+      "name": "Stop Server",
+      "description": "Kill the caster server",
+      "type": "SIMPLE",
+      "cmd": "pkill -f server.py",
+      "category": "server",
+      "pre_checks": [
+        {
+          "type": "PROCESS_RUNNING",
+          "target": "server.py",
+          "description": "Server must be running to stop"
+        }
+      ]
+    },
+    {
+      "id": "restart_server",
+      "name": "Restart Server",
+      "description": "Stop then start the server",
+      "type": "WORKFLOW",
+      "category": "server",
+      "steps": [
+        {
+          "id": "step_stop",
+          "name": "Stop server",
+          "cmd": "pkill -f server.py || true",
+          "on_failure": "CONTINUE",
+          "wait_ms": 1500
+        },
+        {
+          "id": "step_start",
+          "name": "Start server",
+          "cmd": "bash ~/start_server.sh",
+          "on_failure": "ABORT"
+        }
+      ]
+    },
+    {
+      "id": "update_ytdlp",
+      "name": "Update yt-dlp",
+      "description": "Update yt-dlp and restart server",
+      "type": "WORKFLOW",
+      "category": "tools",
+      "steps": [
+        {
+          "id": "step_update",
+          "name": "Update yt-dlp",
+          "cmd": "bash ~/update_ytdlp.sh",
+          "on_failure": "ABORT"
+        },
+        {
+          "id": "step_restart",
+          "name": "Restart server",
+          "cmd": "bash ~/start_server.sh",
+          "on_failure": "CONTINUE",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "connect_tv",
+      "name": "Connect TV",
+      "description": "Connect to TV via ADB",
+      "type": "SIMPLE",
+      "cmd": "adb connect 192.168.0.151:5555",
+      "category": "general"
+    },
+    {
+      "id": "server_status",
+      "name": "Server Status",
+      "description": "Check if server is running",
+      "type": "SIMPLE",
+      "cmd": "pgrep -a -f server.py || echo 'Server not running'",
+      "category": "server"
+    },
+    {
+      "id": "view_logs",
+      "name": "View Logs",
+      "description": "Tail last 50 lines of server log",
+      "type": "SIMPLE",
+      "cmd": "tail -50 ~/caster/server.log 2>/dev/null || echo 'No log file found'",
+      "category": "server"
+    }
+  ]
+}

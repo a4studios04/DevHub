@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Termux permissions -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <application
+        android:name=".DevHubApplication"
+        android:allowBackup="true"
+        android:label="DevHub"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DevHub">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Termux result receiver -->
+        <receiver
+            android:name=".execution.TermuxOutputReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.termux.RUN_COMMAND_RESULT"/>
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
